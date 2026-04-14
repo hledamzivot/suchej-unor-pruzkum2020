@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suchej únor — výsledky průzkumu</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --pu-dark:  #1E0A3C;
+    --pu-main:  #3D1A6E;
+    --pu-mid:   #6B3DBF;
+    --pu-soft:  #9B6DE0;
+    --pu-pale:  #DDD0F5;
+    --pu-bg:    #F2ECF9;
+    --yellow:   #F5C518;
+    --green:    #2E8B57;
+    --green-lt: #52C48A;
+    --neutral:  #9B6DE0;
+    --red:      #C0392B;
+    --bg:       #FFFFFF;
+    --text:     #1E0A3C;
+    --text2:    #7A6890;
+    --border:   rgba(61,26,110,0.14);
+    --r-md: 8px;
+    --r-lg: 14px;
+  }
+  body { background: var(--pu-bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; }
+  .page { max-width: 880px; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; }
+
+  header { background: var(--pu-dark); border-radius: var(--r-lg); padding: 1.5rem 1.75rem; margin-bottom: 1.75rem; display: flex; align-items: center; gap: 1.1rem; }
+  .hdr-icon { width: 42px; height: 42px; background: var(--yellow); border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  header h1 { font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 3px; letter-spacing: -0.01em; }
+  header p { font-size: 13px; color: var(--pu-pale); }
+
+  .section-title { font-size: 10px; font-weight: 700; color: var(--pu-mid); text-transform: uppercase; letter-spacing: 0.1em; margin: 2rem 0 0.8rem; }
+
+  .overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .overview-card { background: var(--pu-dark); border-radius: var(--r-md); padding: 1rem 1rem 0.85rem; }
+  .overview-label { font-size: 11px; color: var(--pu-pale); margin-bottom: 5px; }
+  .overview-val { font-size: 24px; font-weight: 700; color: var(--yellow); line-height: 1; }
+  .overview-sub { font-size: 11px; color: var(--pu-soft); margin-top: 3px; }
+
+  .slider-wrap { background: var(--pu-main); border-radius: var(--r-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .slider-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+  .age-badge { font-size: 22px; font-weight: 700; color: #fff; line-height: 1; }
+  .age-n { font-size: 12px; color: var(--pu-pale); margin-top: 3px; }
+  .slider-hint { font-size: 11px; color: var(--pu-pale); padding-top: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--yellow); cursor: pointer; }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--pu-pale); margin-top: 7px; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .metric { background: var(--pu-main); border-radius: var(--r-md); padding: 0.8rem 1rem; }
+  .metric-label { font-size: 11px; color: var(--pu-pale); margin-bottom: 4px; }
+  .metric-val { font-size: 20px; font-weight: 700; color: var(--yellow); }
+  .metric-sub { font-size: 11px; color: var(--pu-soft); margin-top: 2px; }
+
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card { background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--r-lg); padding: 1rem 1.25rem; }
+  .card-full { background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--r-lg); padding: 1rem 1.25rem; margin-bottom: 14px; }
+  .card-title { font-size: 12px; font-weight: 600; color: var(--pu-main); margin-bottom: 0.75rem; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 11px; color: var(--text2); }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .ld { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .chart-wrap { position: relative; }
+
+  footer { text-align: center; font-size: 12px; color: var(--text2); margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  footer a { color: var(--pu-mid); text-decoration: none; }
+
+  @media (max-width: 540px) {
+    .metrics, .overview-grid { grid-template-columns: 1fr 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="hdr-icon">🌵</div>
+    <div>
+      <h1>Suchej únor — průzkum 3 měsíce po výzvě</h1>
+      <p>698 respondentů &nbsp;·&nbsp; míra odpovědí 8,2 %</p>
+    </div>
+  </header>
+
+  <div class="section-title">Celkový přehled</div>
+  <div class="overview-grid">
+    <div class="overview-card"><div class="overview-label">Respondentů</div><div class="overview-val">698</div></div>
+    <div class="overview-card"><div class="overview-label">Vydrželi celý únor</div><div class="overview-val">77 %</div><div class="overview-sub">539 z 620</div></div>
+    <div class="overview-card"><div class="overview-label">Pijí méně nebo vůbec</div><div class="overview-val">52 %</div><div class="overview-sub">po Sucháči</div></div>
+    <div class="overview-card"><div class="overview-label">Šlo poprvé</div><div class="overview-val">68 %</div><div class="overview-sub">474 nováčků</div></div>
+  </div>
+
+  <div class="charts-grid" style="margin-bottom:14px;">
+    <div class="card">
+      <div class="card-title">Jak piješ teď — všichni respondenti</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#2E8B57"></span>Vůbec (66)</span>
+        <span><span class="ld" style="background:#52C48A"></span>Méně (295)</span>
+        <span><span class="ld" style="background:#9B6DE0"></span>Stejně (265)</span>
+        <span><span class="ld" style="background:#C0392B"></span>Více (30)</span>
+      </div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="ov1" aria-label="Jak piješ po Sucháči — celkem">Nepije vůbec 66, Méně 295, Stejně 265, Více 30.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Pociťované benefity — top 5</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#3D1A6E"></span>Velmi</span>
+        <span><span class="ld" style="background:#6B3DBF"></span>Spíše</span>
+        <span><span class="ld" style="background:#C4A8F0"></span>Spíše ne</span>
+        <span><span class="ld" style="background:#E8DEF8"></span>Vůbec ne</span>
+      </div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="ov2" aria-label="Top benefity celkem">Benefity celkem.</canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title">Filtr podle věkové skupiny</div>
+  <div class="slider-wrap">
+    <div class="slider-header">
+      <div>
+        <div class="age-badge" id="age-label">26–35 let</div>
+        <div class="age-n" id="age-n">209 respondentů</div>
+      </div>
+      <div class="slider-hint">Věková skupina</div>
+    </div>
+    <input type="range" min="0" max="5" value="2" step="1" id="age-slider">
+    <div class="slider-labels">
+      <span>15–18</span><span>19–25</span><span>26–35</span><span>36–45</span><span>46–60</span><span>60+</span>
+    </div>
+  </div>
+
+  <div class="metrics" id="metrics"></div>
+
+  <div class="charts-grid">
+    <div class="card">
+      <div class="card-title">Jak piješ teď — 4 měsíce po únoru?</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#2E8B57"></span>Vůbec</span>
+        <span><span class="ld" style="background:#52C48A"></span>Méně</span>
+        <span><span class="ld" style="background:#9B6DE0"></span>Stejně</span>
+        <span><span class="ld" style="background:#C0392B"></span>Více</span>
+      </div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="c1" aria-label="Jak piješ po Sucháči">Doughnut pití.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Konec Sucháče — začátek března</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#2E8B57"></span>Neměl/a chuť</span>
+        <span><span class="ld" style="background:#9B6DE0"></span>Jen na chuť</span>
+        <span><span class="ld" style="background:#C0392B"></span>Pořádně popil/a</span>
+      </div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="c2" aria-label="Konec Sucháče">Doughnut konec.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Frekvence pití (posl. 4 měsíce)</div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="c3" aria-label="Frekvence pití">Bar frekvence.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Vliv karantény na pití</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#2E8B57"></span>Vůbec</span>
+        <span><span class="ld" style="background:#52C48A"></span>Méně</span>
+        <span><span class="ld" style="background:#9B6DE0"></span>Stejně</span>
+        <span><span class="ld" style="background:#C0392B"></span>Více</span>
+      </div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="c4" aria-label="Vliv karantény">Doughnut karanténa.</canvas></div>
+    </div>
+  </div>
+
+  <div class="card-full">
+    <div class="card-title">Pociťované benefity Sucháče</div>
+    <div class="legend">
+      <span><span class="ld" style="background:#3D1A6E"></span>Velmi cítil/a</span>
+      <span><span class="ld" style="background:#6B3DBF"></span>Spíše cítil/a</span>
+      <span><span class="ld" style="background:#C4A8F0"></span>Spíše necítil/a</span>
+      <span><span class="ld" style="background:#E8DEF8"></span>Vůbec necítil/a</span>
+    </div>
+    <div class="chart-wrap" style="height:320px;"><canvas id="c5" aria-label="Benefity Sucháče">Stacked bar benefity.</canvas></div>
+  </div>
+
+  <footer>
+    <a href="https://suchejunor.cz" target="_blank">suchejunor.cz</a> &nbsp;·&nbsp; průzkum 2020 &nbsp;·&nbsp; 698 respondentů
+  </footer>
+</div>
+
+<script>
+const textColor = 'rgba(30,10,60,0.4)';
+const gridColor = 'rgba(61,26,110,0.08)';
+const ages = ['15 -18','19-25','26-35','36-45','46-60','60+'];
+const ageLabels = ['15–18 let','19–25 let','26–35 let','36–45 let','46–60 let','60+ let'];
+
+const DATA = {"15 -18":{"n":5,"jak_piji":{"Od té doby nepiju vůbec":1,"Piju zhruba stejně jako před únorem":3,"Piju víc než před únorem":1},"vydrzeli":{"Ne":2,"Ano":3},"konec":{"Ještě dlouho jsem neměl/a na alkohol chuť":2,"Pořádně jsem popil/a":1,"Dal/a jsem si jen tak na chuť":1},"karantena":{"Nepil/a jsem vůbec":2,"Pil jsem více, než obvykle":1,"Pil jsem méně, než obvykle":1,"Pil jsem zhruba stejně":1},"pohlavi":{"Žena":4,"Muž":1},"freq":{"Jednou měsíčně nebo méně často":1,"2-4 měsíčně":3,"4+ týdně":1},"benefits":{"Hrdost na sebe":{"velmi":0,"spise":3,"spise_ne":1,"vubec":0},"Čistá hlava":{"velmi":1,"spise":3,"spise_ne":0,"vubec":0},"Vděčná peněženka":{"velmi":4,"spise":0,"spise_ne":0,"vubec":0},"Víc energie":{"velmi":0,"spise":3,"spise_ne":1,"vubec":0},"Lepší spánek":{"velmi":1,"spise":2,"spise_ne":1,"vubec":0},"Kila dolů":{"velmi":0,"spise":2,"spise_ne":0,"vubec":2},"Víc času na sebe":{"velmi":1,"spise":2,"spise_ne":1,"vubec":0},"Víc času na vztahy":{"velmi":1,"spise":0,"spise_ne":3,"vubec":0},"Lepší vztahy":{"velmi":1,"spise":0,"spise_ne":3,"vubec":0},"Méně cigaret":{"velmi":4,"spise":0,"spise_ne":0,"vubec":0}}},"19-25":{"n":77,"jak_piji":{"Piju zhruba stejně jako před únorem":21,"Piju míň než před únorem":36,"Piju víc než před únorem":5,"Od té doby nepiju vůbec":7},"vydrzeli":{"Ne":14,"Ano":56},"konec":{"Dal/a jsem si jen tak na chuť":39,"Ještě dlouho jsem neměl/a na alkohol chuť":22,"Pořádně jsem popil/a":9},"karantena":{"Pil jsem méně, než obvykle":28,"Nepil/a jsem vůbec":24,"Pil jsem více, než obvykle":11,"Pil jsem zhruba stejně":14},"pohlavi":{"Muž":32,"Žena":45},"freq":{"2-3 týdně":27,"2-4 měsíčně":25,"Nikdy":7,"Jednou měsíčně nebo méně často":13,"4+ týdně":5},"benefits":{"Hrdost na sebe":{"velmi":28,"spise":26,"spise_ne":7,"vubec":2},"Čistá hlava":{"velmi":14,"spise":27,"spise_ne":15,"vubec":4},"Vděčná peněženka":{"velmi":19,"spise":25,"spise_ne":16,"vubec":5},"Víc energie":{"velmi":10,"spise":24,"spise_ne":18,"vubec":8},"Lepší spánek":{"velmi":13,"spise":21,"spise_ne":14,"vubec":9},"Kila dolů":{"velmi":7,"spise":12,"spise_ne":18,"vubec":19},"Víc času na sebe":{"velmi":8,"spise":13,"spise_ne":27,"vubec":10},"Víc času na vztahy":{"velmi":8,"spise":12,"spise_ne":30,"vubec":11},"Lepší vztahy":{"velmi":9,"spise":11,"spise_ne":22,"vubec":17},"Méně cigaret":{"velmi":7,"spise":4,"spise_ne":4,"vubec":6}}},"26-35":{"n":209,"jak_piji":{"Piju zhruba stejně jako před únorem":87,"Piju víc než před únorem":13,"Piju míň než před únorem":85,"Od té doby nepiju vůbec":13},"vydrzeli":{"Ano":154,"Ne":43},"konec":{"Ještě dlouho jsem neměl/a na alkohol chuť":73,"Dal/a jsem si jen tak na chuť":101,"Pořádně jsem popil/a":21},"karantena":{"Pil jsem méně, než obvykle":73,"Pil jsem zhruba stejně":61,"Nepil/a jsem vůbec":46,"Pil jsem více, než obvykle":29},"pohlavi":{"Muž":98,"Žena":111},"freq":{"2-4 měsíčně":75,"4+ týdně":27,"Jednou měsíčně nebo méně často":23,"2-3 týdně":76,"Nikdy":8},"benefits":{"Hrdost na sebe":{"velmi":95,"spise":66,"spise_ne":16,"vubec":12},"Čistá hlava":{"velmi":59,"spise":82,"spise_ne":27,"vubec":16},"Vděčná peněženka":{"velmi":39,"spise":63,"spise_ne":59,"vubec":24},"Víc energie":{"velmi":29,"spise":81,"spise_ne":49,"vubec":24},"Lepší spánek":{"velmi":47,"spise":49,"spise_ne":56,"vubec":29},"Kila dolů":{"velmi":23,"spise":29,"spise_ne":47,"vubec":68},"Víc času na sebe":{"velmi":16,"spise":41,"spise_ne":77,"vubec":39},"Víc času na vztahy":{"velmi":11,"spise":29,"spise_ne":77,"vubec":61},"Lepší vztahy":{"velmi":12,"spise":29,"spise_ne":79,"vubec":52},"Méně cigaret":{"velmi":19,"spise":13,"spise_ne":22,"vubec":18}}},"36-45":{"n":214,"jak_piji":{"Od té doby nepiju vůbec":26,"Piju míň než před únorem":74,"Piju zhruba stejně jako před únorem":90,"Piju víc než před únorem":8},"vydrzeli":{"Ano":170,"Ne":29},"konec":{"Ještě dlouho jsem neměl/a na alkohol chuť":75,"Pořádně jsem popil/a":19,"Dal/a jsem si jen tak na chuť":102},"karantena":{"Nepil/a jsem vůbec":48,"Pil jsem méně, než obvykle":65,"Pil jsem zhruba stejně":72,"Pil jsem více, než obvykle":29},"pohlavi":{"Muž":125,"Žena":89},"freq":{"Nikdy":18,"2-4 měsíčně":67,"2-3 týdně":66,"Jednou měsíčně nebo méně často":22,"4+ týdně":41},"benefits":{"Hrdost na sebe":{"velmi":99,"spise":63,"spise_ne":18,"vubec":5},"Čistá hlava":{"velmi":82,"spise":68,"spise_ne":21,"vubec":10},"Vděčná peněženka":{"velmi":38,"spise":66,"spise_ne":57,"vubec":19},"Víc energie":{"velmi":41,"spise":82,"spise_ne":44,"vubec":13},"Lepší spánek":{"velmi":48,"spise":70,"spise_ne":47,"vubec":17},"Kila dolů":{"velmi":32,"spise":33,"spise_ne":58,"vubec":51},"Víc času na sebe":{"velmi":15,"spise":48,"spise_ne":81,"vubec":33},"Víc času na vztahy":{"velmi":12,"spise":51,"spise_ne":74,"vubec":37},"Lepší vztahy":{"velmi":19,"spise":37,"spise_ne":79,"vubec":38},"Méně cigaret":{"velmi":14,"spise":7,"spise_ne":19,"vubec":17}}},"46-60":{"n":155,"jak_piji":{"Piju míň než před únorem":80,"Piju zhruba stejně jako před únorem":51,"Od té doby nepiju vůbec":15,"Piju víc než před únorem":3},"vydrzeli":{"Ne":25,"Ano":122},"konec":{"Dal/a jsem si jen tak na chuť":83,"Ještě dlouho jsem neměl/a na alkohol chuť":55,"Pořádně jsem popil/a":11},"karantena":{"Pil jsem zhruba stejně":51,"Pil jsem méně, než obvykle":51,"Nepil/a jsem vůbec":36,"Pil jsem více, než obvykle":17},"pohlavi":{"Žena":55,"Muž":100},"freq":{"2-3 týdně":55,"4+ týdně":34,"2-4 měsíčně":39,"Jednou měsíčně nebo méně často":16,"Nikdy":11},"benefits":{"Hrdost na sebe":{"velmi":65,"spise":52,"spise_ne":16,"vubec":7},"Čistá hlava":{"velmi":53,"spise":54,"spise_ne":23,"vubec":7},"Vděčná peněženka":{"velmi":25,"spise":50,"spise_ne":35,"vubec":19},"Víc energie":{"velmi":23,"spise":61,"spise_ne":39,"vubec":11},"Lepší spánek":{"velmi":34,"spise":43,"spise_ne":36,"vubec":17},"Kila dolů":{"velmi":12,"spise":37,"spise_ne":37,"vubec":40},"Víc času na sebe":{"velmi":19,"spise":40,"spise_ne":45,"vubec":22},"Víc času na vztahy":{"velmi":17,"spise":35,"spise_ne":53,"vubec":21},"Lepší vztahy":{"velmi":10,"spise":29,"spise_ne":64,"vubec":23},"Méně cigaret":{"velmi":12,"spise":8,"spise_ne":17,"vubec":12}}},"60+":{"n":38,"jak_piji":{"Piju míň než před únorem":20,"Piju zhruba stejně jako před únorem":13,"Od té doby nepiju vůbec":4},"vydrzeli":{"Ano":34,"Ne":3},"konec":{"Ještě dlouho jsem neměl/a na alkohol chuť":13,"Dal/a jsem si jen tak na chuť":23,"Pořádně jsem popil/a":1},"karantena":{"Nepil/a jsem vůbec":10,"Pil jsem méně, než obvykle":10,"Pil jsem zhruba stejně":17,"Pil jsem více, než obvykle":1},"pohlavi":{"Žena":16,"Muž":22},"freq":{"2-4 měsíčně":6,"2-3 týdně":14,"4+ týdně":7,"Nikdy":4,"Jednou měsíčně nebo méně často":7},"benefits":{"Hrdost na sebe":{"velmi":19,"spise":13,"spise_ne":1,"vubec":3},"Čistá hlava":{"velmi":10,"spise":19,"spise_ne":7,"vubec":0},"Vděčná peněženka":{"velmi":7,"spise":13,"spise_ne":8,"vubec":2},"Víc energie":{"velmi":6,"spise":14,"spise_ne":13,"vubec":3},"Lepší spánek":{"velmi":4,"spise":9,"spise_ne":18,"vubec":5},"Kila dolů":{"velmi":3,"spise":5,"spise_ne":14,"vubec":10},"Víc času na sebe":{"velmi":1,"spise":15,"spise_ne":9,"vubec":5},"Víc času na vztahy":{"velmi":1,"spise":10,"spise_ne":12,"vubec":7},"Lepší vztahy":{"velmi":0,"spise":12,"spise_ne":13,"vubec":7},"Méně cigaret":{"velmi":6,"spise":0,"spise_ne":1,"vubec":1}}}};
+
+const C = { vubec:'#2E8B57', mene:'#52C48A', neutral:'#9B6DE0', vice:'#C0392B', b1:'#3D1A6E', b2:'#6B3DBF', b3:'#C4A8F0', b4:'#E8DEF8' };
+const charts = {};
+function pct(v,t){ return t ? Math.round(v/t*100) : 0; }
+function mk(id,type,data,opts){
+  if(charts[id]) charts[id].destroy();
+  charts[id]=new Chart(document.getElementById(id),{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},...opts}});
+}
+
+const benKeys=['Hrdost na sebe','Čistá hlava','Vděčná peněženka','Víc energie','Lepší spánek','Kila dolů','Víc času na sebe','Víc času na vztahy','Lepší vztahy','Méně cigaret'];
+
+mk('ov1','doughnut',{labels:['Vůbec','Méně','Stejně','Více'],datasets:[{data:[66,295,265,30],backgroundColor:[C.vubec,C.mene,C.neutral,C.vice],borderWidth:0}]},{cutout:'65%',layout:{padding:8}});
+
+const allBen={'Hrdost na sebe':{velmi:306,spise:223,spise_ne:59,vubec:29},'Čistá hlava':{velmi:219,spise:253,spise_ne:93,vubec:37},'Vděčná peněženka':{velmi:132,spise:217,spise_ne:175,vubec:69},'Víc energie':{velmi:109,spise:265,spise_ne:164,vubec:59},'Lepší spánek':{velmi:147,spise:194,spise_ne:172,vubec:77}};
+const topKeys=['Hrdost na sebe','Čistá hlava','Vděčná peněženka','Víc energie','Lepší spánek'];
+mk('ov2','bar',{labels:topKeys,datasets:[{label:'Velmi',data:topKeys.map(k=>allBen[k].velmi),backgroundColor:C.b1},{label:'Spíše',data:topKeys.map(k=>allBen[k].spise),backgroundColor:C.b2},{label:'Spíše ne',data:topKeys.map(k=>allBen[k].spise_ne),backgroundColor:C.b3},{label:'Vůbec ne',data:topKeys.map(k=>allBen[k].vubec),backgroundColor:C.b4}]},{indexAxis:'y',scales:{x:{stacked:true,ticks:{color:textColor,font:{size:10}},grid:{color:gridColor}},y:{stacked:true,ticks:{color:textColor,font:{size:10}},grid:{display:false}}}});
+
+function update(idx){
+  const key=ages[idx], d=DATA[key], n=d.n;
+  document.getElementById('age-label').textContent=ageLabels[idx];
+  document.getElementById('age-n').textContent=n+' respondentů';
+  const vydAno=d.vydrzeli['Ano']||0;
+  const mene=(d.jak_piji['Piju míň než před únorem']||0)+(d.jak_piji['Od té doby nepiju vůbec']||0);
+  const muz=d.pohlavi['Muž']||0, zena=d.pohlavi['Žena']||0;
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Respondentů</div><div class="metric-val">${n}</div></div>
+    <div class="metric"><div class="metric-label">Vydrželi únor</div><div class="metric-val">${pct(vydAno,n)} %</div><div class="metric-sub">${vydAno} z ${n}</div></div>
+    <div class="metric"><div class="metric-label">Pijí méně/vůbec</div><div class="metric-val">${pct(mene,n)} %</div><div class="metric-sub">po Sucháči</div></div>
+    <div class="metric"><div class="metric-label">Muži / Ženy</div><div class="metric-val">${muz} / ${zena}</div><div class="metric-sub">${pct(muz,muz+zena)} % / ${pct(zena,muz+zena)} %</div></div>`;
+
+  const jp=d.jak_piji;
+  mk('c1','doughnut',{labels:['Vůbec','Méně','Stejně','Více'],datasets:[{data:[jp['Od té doby nepiju vůbec']||0,jp['Piju míň než před únorem']||0,jp['Piju zhruba stejně jako před únorem']||0,jp['Piju víc než před únorem']||0],backgroundColor:[C.vubec,C.mene,C.neutral,C.vice],borderWidth:0}]},{cutout:'65%',layout:{padding:8}});
+  const ko=d.konec;
+  mk('c2','doughnut',{labels:['Neměl/a chuť','Jen na chuť','Pořádně popil/a'],datasets:[{data:[ko['Ještě dlouho jsem neměl/a na alkohol chuť']||0,ko['Dal/a jsem si jen tak na chuť']||0,ko['Pořádně jsem popil/a']||0],backgroundColor:[C.vubec,C.neutral,C.vice],borderWidth:0}]},{cutout:'65%',layout:{padding:8}});
+  const fr=d.freq;
+  mk('c3','bar',{labels:['Nikdy','< 1× měs.','2–4× měs.','2–3× týd.','4+ týd.'],datasets:[{data:[fr['Nikdy']||0,fr['Jednou měsíčně nebo méně často']||0,fr['2-4 měsíčně']||0,fr['2-3 týdně']||0,fr['4+ týdně']||0],backgroundColor:[C.vubec,C.mene,'#9B6DE0','#F5C518',C.vice],borderRadius:4}]},{scales:{x:{ticks:{color:textColor,font:{size:10}},grid:{display:false}},y:{ticks:{color:textColor,font:{size:10}},grid:{color:gridColor}}}});
+  const ka=d.karantena;
+  mk('c4','doughnut',{labels:['Vůbec','Méně','Stejně','Více'],datasets:[{data:[ka['Nepil/a jsem vůbec']||0,ka['Pil jsem méně, než obvykle']||0,ka['Pil jsem zhruba stejně']||0,ka['Pil jsem více, než obvykle']||0],backgroundColor:[C.vubec,C.mene,C.neutral,C.vice],borderWidth:0}]},{cutout:'65%',layout:{padding:8}});
+  const ben=d.benefits;
+  mk('c5','bar',{labels:benKeys,datasets:[{label:'Velmi cítil/a',data:benKeys.map(k=>ben[k].velmi),backgroundColor:C.b1},{label:'Spíše cítil/a',data:benKeys.map(k=>ben[k].spise),backgroundColor:C.b2},{label:'Spíše necítil/a',data:benKeys.map(k=>ben[k].spise_ne),backgroundColor:C.b3},{label:'Vůbec necítil/a',data:benKeys.map(k=>ben[k].vubec),backgroundColor:C.b4}]},{indexAxis:'y',scales:{x:{stacked:true,ticks:{color:textColor,font:{size:10}},grid:{color:gridColor}},y:{stacked:true,ticks:{color:textColor,font:{size:10}},grid:{display:false}}}});
+}
+
+document.getElementById('age-slider').addEventListener('input', e => update(+e.target.value));
+update(2);
+</script>
+</body>
+</html>
